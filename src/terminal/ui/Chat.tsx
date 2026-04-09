@@ -214,6 +214,7 @@ export function Chat({ session, agentMode, projectName, showWelcome, initialMess
         isRunning={isRunning}
         tokens={tokens}
         activeWorker={activeWorker}
+        sessionStatus={session.memory.getStatusLine()}
       />
       <ToastDisplay toasts={toasts} />
       {!isRunning && suggestions.length > 0 && (

@@ -628,12 +628,16 @@ async function handleCompetitorMcp(ctx: SlashHandlerContext): Promise<void> {
     callbacks.onText(summaryLines.join("\n"));
     callbacks.onDone();
     ctx.setLastPlan(null);
+
+    // Record in session memory
+    const gaps = researchText.split("\n").filter((l) => /gap|missing|opportunity/i.test(l)).slice(0, 5).map((l) => l.trim());
+    ctx.session.memory.recordFinding("competitor", "Competitor analysis completed", gaps, undefined);
   } catch (err) {
     callbacks.onText(`Error: ${err instanceof Error ? err.message : String(err)}`);
     callbacks.onDone();
   }
   ctx.setActiveWorker(null);
-  suggest(ctx, "competitor");
+  ctx.setSuggestions(ctx.session.memory.getDynamicSuggestions());
 }
 
 // ─── MCP: Audit ─────────────────────────────────────────────────
@@ -697,7 +701,12 @@ async function handleAuditMcp(ctx: SlashHandlerContext): Promise<void> {
     ].join("\n");
     ctx.session.saveRemediationPlan(planContent, "remediation-plan.md");
 
-    // Present the audit results to the user (no second agent call needed)
+    // Record findings in session memory
+    const { SessionMemory: SM } = await import("../../session-memory.js");
+    const extracted = SM.extractFindings(strategyText || auditText);
+    ctx.session.memory.recordFinding("audit", "GEO audit completed", extracted.keyPoints, extracted.score);
+
+    // Present the audit results to the user
     const summaryLines = [
       "", "## Audit Complete", "",
       `GEO audit and remediation strategy saved to \`.innotekseo/remediation-plan.md\`.`,
@@ -705,7 +714,6 @@ async function handleAuditMcp(ctx: SlashHandlerContext): Promise<void> {
     ];
     if (strategyText && !strategyText.startsWith("(Error")) {
       summaryLines.push("**Remediation strategy highlights:**");
-      // Extract first few bullet points from strategy
       const bullets = strategyText.split("\n")
         .filter((l) => l.trim().startsWith("-") || l.trim().startsWith("*"))
         .slice(0, 5)
@@ -723,7 +731,9 @@ async function handleAuditMcp(ctx: SlashHandlerContext): Promise<void> {
     callbacks.onDone();
   }
   ctx.setActiveWorker(null);
-  suggest(ctx, "audit");
+  // Use dynamic suggestions from memory instead of static map
+  const dynamicSuggestions = ctx.session.memory.getDynamicSuggestions();
+  ctx.setSuggestions(dynamicSuggestions);
 }
 
 // ─── Built-in command executor ──────────────────────────────────

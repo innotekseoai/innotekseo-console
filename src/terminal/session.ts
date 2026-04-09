@@ -1,4 +1,5 @@
 import { AgentRuntime, type AgentCallbacks, type AgentRuntimeOptions } from "../agent/runtime.js";
+import { SessionMemory } from "./session-memory.js";
 import { ToolRegistry } from "../tools/registry.js";
 import type { RegisteredTool } from "../tools/registry.js";
 import { CommandRegistry } from "../commands/registry.js";
@@ -96,6 +97,7 @@ export class TerminalSession {
   private contentWorker: AgentRuntime | null = null;
   private sessionData = new Map<string, string>();
   private siteIdentityCache: string | null = null;
+  readonly memory = new SessionMemory();
 
   constructor(projectDir: string, globalDb: GlobalDb) {
     this.projectDir = projectDir;
@@ -372,6 +374,11 @@ export class TerminalSession {
 
   async runAgent(message: string, callbacks: AgentCallbacks): Promise<void> {
     if (!this.agent) throw new Error("Agent not initialized. Call initLlm() first.");
+    // Inject session memory so agent knows what happened this session
+    const memoryContext = this.memory.formatForAgent();
+    if (memoryContext) {
+      this.agent.addContext(memoryContext);
+    }
     await this.agent.run(message, callbacks);
   }
 
@@ -389,6 +396,9 @@ export class TerminalSession {
         if (msg.role === "system") agent.addContext(msg.content);
       }
     }
+    // Inject session memory so fresh agent knows what happened this session
+    const memoryContext = this.memory.formatForAgent();
+    if (memoryContext) agent.addContext(memoryContext);
     await agent.run(message, callbacks);
   }
 
