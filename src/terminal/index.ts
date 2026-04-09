@@ -97,6 +97,12 @@ export async function launch(options: LaunchOptions): Promise<void> {
   await session.initLlm(provider, model, envApiKey);
   session.loadContextFiles();
 
+  // Run startup auto-actions
+  const startupConfig = loadGlobalConfig(homeDir).startup;
+  if (startupConfig?.autoExtractFacts && session.hasAgent()) {
+    try { await session.extractAndCacheFacts(); } catch { /* non-critical */ }
+  }
+
   // Session resume
   let initialMessages: TerminalMessage[] = [];
   const recentConvos = session.getRecentConversations();

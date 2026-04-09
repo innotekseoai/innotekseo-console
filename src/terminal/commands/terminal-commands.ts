@@ -109,6 +109,17 @@ export function getTerminalCommands(): CommandDefinition[] {
       source: "terminal",
     },
     {
+      name: "startup",
+      description: "Configure auto-actions on launch (e.g., /startup scan on)",
+      category: "analysis",
+      type: "simple",
+      source: "terminal",
+      args: [
+        { name: "setting", description: "Setting to toggle: scan, facts", required: false },
+        { name: "value", description: "on or off", required: false },
+      ],
+    },
+    {
       name: "remember",
       description: "Save a preference for this project (e.g., /remember always use short H1 titles)",
       category: "analysis",

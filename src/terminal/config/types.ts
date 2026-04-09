@@ -1,9 +1,15 @@
+export interface StartupConfig {
+  autoScan?: boolean;
+  autoExtractFacts?: boolean;
+}
+
 export interface GlobalConfig {
   provider: "gemini" | "anthropic" | "openai";
   model: string;
   agentMode: "supervised" | "autopilot";
   theme: "dark" | "light";
   completedOnboarding: boolean;
+  startup?: StartupConfig;
 }
 
 export interface ProjectConfig {

@@ -558,7 +558,54 @@ function handleCompact(ctx: SlashHandlerContext): void {
   ctx.setIsRunning(false);
 }
 
-// ─── Remember ───────────────────────────────────────────────────
+// ─── Startup ────────────────────────────────────────────────────
+
+async function handleStartup(ctx: SlashHandlerContext): Promise<void> {
+  const setting = (ctx.args[0] ?? "").toLowerCase();
+  const value = (ctx.args[1] ?? "").toLowerCase();
+
+  const os = await import("node:os");
+  const { loadGlobalConfig, saveGlobalConfig } = await import("../../config/global-config.js");
+  const gc = loadGlobalConfig(os.homedir());
+  if (!gc.startup) gc.startup = {};
+
+  if (!setting) {
+    const lines = [
+      "Startup configuration:", "",
+      `  scan:   ${gc.startup.autoScan ? "on" : "off"}   - auto-run /scan on launch`,
+      `  facts:  ${gc.startup.autoExtractFacts ? "on" : "off"}   - auto-extract facts on launch`,
+      "",
+      "Usage: /startup <setting> <on|off>",
+      "Example: /startup scan on",
+    ];
+    msg(ctx, lines.join("\n"));
+    ctx.setIsRunning(false);
+    return;
+  }
+
+  if (value !== "on" && value !== "off") {
+    msg(ctx, `Usage: /startup ${setting} <on|off>`);
+    ctx.setIsRunning(false);
+    return;
+  }
+
+  const enabled = value === "on";
+  switch (setting) {
+    case "scan": gc.startup.autoScan = enabled; break;
+    case "facts": gc.startup.autoExtractFacts = enabled; break;
+    default:
+      msg(ctx, `Unknown startup setting: ${setting}. Available: scan, facts`);
+      ctx.setIsRunning(false);
+      return;
+  }
+
+  saveGlobalConfig(os.homedir(), gc);
+  msg(ctx, `Startup ${setting} set to ${value}. Saved for future sessions.`);
+  ctx.addToast("\u2713 Startup " + setting + ": " + value, "green");
+  ctx.setIsRunning(false);
+}
+
+// ─── Remember ────────────────────────────────────────────────────
 
 function handleRemember(ctx: SlashHandlerContext): void {
   const preference = ctx.args.join(" ").trim();
@@ -938,6 +985,7 @@ const TERMINAL_HANDLERS: Record<string, SlashHandler> = {
   sessions: handleSessions,
   compact: handleCompact,
   remember: handleRemember,
+  startup: handleStartup,
 };
 
 /**
