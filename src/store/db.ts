@@ -90,6 +90,56 @@ export function createProjectDb(dir: string): ProjectDb {
       issues_json TEXT,
       updated_at INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS audit_snapshots (
+      id TEXT PRIMARY KEY,
+      url TEXT NOT NULL,
+      overall_score REAL,
+      entity_clarity REAL,
+      fact_density REAL,
+      schema_score REAL,
+      aeo_score REAL,
+      findings TEXT,
+      timestamp INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS issue_patterns (
+      id TEXT PRIMARY KEY,
+      issue_type TEXT NOT NULL,
+      page_pattern TEXT,
+      occurrence_count INTEGER DEFAULT 1,
+      fix_strategy TEXT,
+      success_rate REAL,
+      last_seen INTEGER
+    );
+
+    CREATE TABLE IF NOT EXISTS tool_outcomes (
+      id TEXT PRIMARY KEY,
+      tool_name TEXT NOT NULL,
+      task_type TEXT,
+      success INTEGER NOT NULL,
+      duration_ms INTEGER,
+      error_message TEXT,
+      timestamp INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS learned_preferences (
+      id TEXT PRIMARY KEY,
+      category TEXT NOT NULL,
+      preference TEXT NOT NULL,
+      reason TEXT,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS skill_notes (
+      id TEXT PRIMARY KEY,
+      skill_file TEXT NOT NULL,
+      original_rule TEXT,
+      adapted_rule TEXT NOT NULL,
+      reason TEXT,
+      effectiveness REAL,
+      created_at INTEGER NOT NULL
+    );
   `);
 
   return drizzle(sqlite, { schema: globalSchema });

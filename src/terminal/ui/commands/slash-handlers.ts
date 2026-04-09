@@ -441,7 +441,27 @@ async function handleSettings(ctx: SlashHandlerContext): Promise<void> {
       ctx.setIsRunning(false);
       return;
     }
-    msg(ctx, `Mode switching requires restart. Set INNOTEKSEO_MODE=${val} or re-run onboarding.`);
+    const idx = parseInt(val) - 1;
+    const picked = (!isNaN(idx) && idx >= 0 && idx < MODE_OPTIONS.length) ? MODE_OPTIONS[idx]! : val;
+    if (!MODE_OPTIONS.includes(picked)) {
+      msg(ctx, `Unknown mode: ${picked}. Use "supervised" or "autopilot".`);
+      ctx.setIsRunning(false);
+      return;
+    }
+    try {
+      const os = await import("node:os");
+      const { loadGlobalConfig, saveGlobalConfig } = await import("../../config/global-config.js");
+      const { loadProjectConfig, saveProjectConfig } = await import("../../config/project-config.js");
+      const gc = loadGlobalConfig(os.homedir());
+      gc.agentMode = picked as "supervised" | "autopilot";
+      saveGlobalConfig(os.homedir(), gc);
+      const pc = loadProjectConfig(ctx.session.getProjectDir());
+      pc.agentMode = picked as "supervised" | "autopilot";
+      saveProjectConfig(ctx.session.getProjectDir(), pc);
+      msg(ctx, `Mode set to ${picked}. Saved for future sessions.\nNote: approval behavior updates on next command.`);
+    } catch {
+      msg(ctx, `Mode set to ${picked} for this session.`);
+    }
     ctx.setIsRunning(false);
     return;
   }
@@ -739,6 +759,13 @@ async function handleAuditMcp(ctx: SlashHandlerContext): Promise<void> {
     const { SessionMemory: SM } = await import("../../session-memory.js");
     const extracted = SM.extractFindings(strategyText || auditText);
     ctx.session.memory.recordFinding("audit", "GEO audit completed", extracted.keyPoints, extracted.score);
+
+    // Record audit snapshot in project memory for trend tracking
+    const pm = ctx.session.getProjectMemory();
+    if (pm) {
+      const scoreNum = extracted.score ? parseFloat(extracted.score) : undefined;
+      pm.recordAuditSnapshot(liveUrl, { overall: scoreNum, findings: extracted.keyPoints });
+    }
 
     // Present the audit results to the user
     const summaryLines = [

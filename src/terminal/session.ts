@@ -1,5 +1,6 @@
 import { AgentRuntime, type AgentCallbacks, type AgentRuntimeOptions } from "../agent/runtime.js";
 import { SessionMemory } from "./session-memory.js";
+import { ProjectMemory } from "../store/project-memory.js";
 import { ToolRegistry } from "../tools/registry.js";
 import type { RegisteredTool } from "../tools/registry.js";
 import { CommandRegistry } from "../commands/registry.js";
@@ -107,6 +108,7 @@ export class TerminalSession {
   private contentWorker: AgentRuntime | null = null;
   private sessionData = new Map<string, string>();
   private siteIdentityCache: string | null = null;
+  private projectMemory: ProjectMemory | null = null;
   memory = new SessionMemory();
 
   constructor(projectDir: string, globalDb: GlobalDb) {
@@ -129,6 +131,7 @@ export class TerminalSession {
         this.toolRegistry.register(tool);
       }
       this.historyStore = new HistoryStore(this.projectContext.db);
+      this.projectMemory = new ProjectMemory(this.projectContext.db);
     }
 
     // Connect MCP (non-blocking — tools work without it)
@@ -800,6 +803,18 @@ export class TerminalSession {
     if (cache) {
       this.agent.addContext(`## Cached Analysis\n\nanalysisId: ${cache.analysisId}\nURL: ${cache.url}\nUse this analysisId with MCP tools (run_bulk_meta, run_bulk_schema, run_localizer) instead of re-running get_geo_audit.`);
     }
+    // Inject project intelligence (audit trends, recurring issues, learned patterns)
+    if (this.projectMemory) {
+      const memCtx = this.projectMemory.formatForAgent(this.getLiveUrl());
+      if (memCtx) this.agent.addContext(memCtx);
+    }
+  }
+
+  getProjectMemory(): ProjectMemory | null { return this.projectMemory; }
+
+  /** Record a tool outcome for project learning. */
+  recordToolOutcome(toolName: string, success: boolean, durationMs?: number, error?: string): void {
+    this.projectMemory?.recordToolOutcome(toolName, success, undefined, durationMs, error);
   }
 
   getLoadedSkills(): string[] {

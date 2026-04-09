@@ -61,7 +61,8 @@ export const skillNotes = sqliteTable("skill_notes", {
 
 // ── Store ──
 
-type ProjectDb = BetterSQLite3Database;
+// Accept any Drizzle DB instance (the schema generic varies between global/project)
+type ProjectDb = BetterSQLite3Database<any>;
 
 export class ProjectMemory {
   private db: ProjectDb;
