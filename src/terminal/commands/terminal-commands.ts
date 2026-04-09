@@ -109,6 +109,16 @@ export function getTerminalCommands(): CommandDefinition[] {
       source: "terminal",
     },
     {
+      name: "remember",
+      description: "Save a preference for this project (e.g., /remember always use short H1 titles)",
+      category: "analysis",
+      type: "simple",
+      source: "terminal",
+      args: [
+        { name: "preference", description: "What to remember", required: true },
+      ],
+    },
+    {
       name: "exit",
       description: "Exit the terminal",
       category: "analysis",

@@ -28,24 +28,26 @@ export function StatusBar({ provider, model, mode, project, isRunning, tokens, a
           <Text color="yellow"> {activeWorker}</Text>
         </Box>
       )}
-      {sessionStatus && (
-        <Box paddingX={2}>
-          <Text color="gray">{sessionStatus}</Text>
+      <Box borderStyle="single" borderColor={color} paddingX={1} flexDirection="column">
+        <Box>
+          <Text color={color}>{provider}</Text>
+          <Text color="gray"> · </Text>
+          <Text color="gray">{model}</Text>
+          <Text color="gray"> · </Text>
+          <Text color={mode === "supervised" ? "cyan" : "magenta"}>{mode}</Text>
+          <Text color="gray"> · </Text>
+          <Text color="white">{project}</Text>
+          {tokens && (tokens.input > 0 || tokens.output > 0) && (
+            <>
+              <Text color="gray"> · </Text>
+              <Text color="gray">{"\u2191"}{formatK(tokens.input)} {"\u2193"}{formatK(tokens.output)}</Text>
+            </>
+          )}
         </Box>
-      )}
-      <Box borderStyle="single" borderColor={color} paddingX={1}>
-        <Text color={color}>{provider}</Text>
-        <Text color="gray"> · </Text>
-        <Text color="gray">{model}</Text>
-        <Text color="gray"> · </Text>
-        <Text color={mode === "supervised" ? "cyan" : "magenta"}>{mode}</Text>
-        <Text color="gray"> · </Text>
-        <Text color="white">{project}</Text>
-        {tokens && (tokens.input > 0 || tokens.output > 0) && (
-          <>
-            <Text color="gray"> · </Text>
-            <Text color="gray">↑{formatK(tokens.input)} ↓{formatK(tokens.output)}</Text>
-          </>
+        {sessionStatus && (
+          <Box>
+            <Text color="cyan">{sessionStatus}</Text>
+          </Box>
         )}
       </Box>
     </Box>

@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { TerminalMessage, ApprovalResult } from "../../stream-adapter.js";
 import { createStreamCallbacks } from "../../stream-adapter.js";
 import type { TerminalSession } from "../../session.js";
@@ -536,6 +538,38 @@ function handleCompact(ctx: SlashHandlerContext): void {
   ctx.setIsRunning(false);
 }
 
+// ─── Remember ───────────────────────────────────────────────────
+
+function handleRemember(ctx: SlashHandlerContext): void {
+  const preference = ctx.args.join(" ").trim();
+  if (!preference) {
+    msg(ctx, "Usage: /remember <preference>\nExamples:\n  /remember always use short H1 titles\n  /remember use FAQ schema on all service pages\n  /remember brand voice is professional and direct");
+    ctx.setIsRunning(false);
+    return;
+  }
+  // Save to session memory (immediate) and project memory file (persistent)
+  const memDir = path.join(ctx.session.getProjectDir(), ".innotekseo");
+  const memFile = path.join(memDir, "preferences.md");
+  try {
+    fs.mkdirSync(memDir, { recursive: true });
+    const today = new Date().toISOString().split("T")[0];
+    let content = "";
+    if (fs.existsSync(memFile)) {
+      content = fs.readFileSync(memFile, "utf-8");
+    }
+    if (!content.includes("# Project Preferences")) {
+      content = "# Project Preferences (saved by /remember)\n\n";
+    }
+    content += `- ${preference} *(${today})*\n`;
+    fs.writeFileSync(memFile, content, "utf-8");
+    msg(ctx, `Saved: "${preference}"\nThis preference will be loaded in future sessions.`);
+    ctx.addToast("\u2713 Preference saved", "green");
+  } catch {
+    msg(ctx, "Failed to save preference.");
+  }
+  ctx.setIsRunning(false);
+}
+
 // ─── MCP: Competitor ────────────────────────────────────────────
 
 async function handleCompetitorMcp(ctx: SlashHandlerContext): Promise<void> {
@@ -824,6 +858,16 @@ async function handleBuiltInCommand(ctx: SlashHandlerContext, cmdName: string): 
           ctx.setActiveWorker(null);
         }
         ctx.setLastPlan(null);
+
+        // Record in session memory (non-MCP path)
+        const { SessionMemory: SM } = await import("../../session-memory.js");
+        const extracted = SM.extractFindings(capturedOutput);
+        ctx.session.memory.recordFinding(
+          cmdName as "audit" | "competitor",
+          `${cmdName} completed (local analysis)`,
+          extracted.keyPoints,
+          extracted.score,
+        );
       }
     } else {
       const result = await executor.execute(cmd, userArgs, { onAgentText: callbacks.onText });
@@ -839,7 +883,13 @@ async function handleBuiltInCommand(ctx: SlashHandlerContext, cmdName: string): 
     callbacks.onText(`Error: ${err instanceof Error ? err.message : String(err)}`);
     callbacks.onDone();
   }
-  suggest(ctx, cmdName);
+  // Use dynamic suggestions from session memory if available, otherwise static
+  const dynamicSugs = ctx.session.memory.getDynamicSuggestions();
+  if (dynamicSugs.length > 0) {
+    ctx.setSuggestions(dynamicSugs);
+  } else {
+    suggest(ctx, cmdName);
+  }
 }
 
 // ─── Main dispatcher ────────────────────────────────────────────
@@ -860,6 +910,7 @@ const TERMINAL_HANDLERS: Record<string, SlashHandler> = {
   history: handleHistory,
   sessions: handleSessions,
   compact: handleCompact,
+  remember: handleRemember,
 };
 
 /**

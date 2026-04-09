@@ -47,6 +47,7 @@ export function Chat({ session, agentMode, projectName, showWelcome, initialMess
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [lastPlan, setLastPlan] = useState<string | null>(null);
   const [activeWorker, setActiveWorker] = useState<string | null>(null);
+  const [sessionStatus, setSessionStatus] = useState("");
   const { exit } = useApp();
   const viewport = useViewport(messages);
 
@@ -89,11 +90,11 @@ export function Chat({ session, agentMode, projectName, showWelcome, initialMess
         handleSubmit(suggestions[idx]!);
       }
     }
-    // Scroll: PageUp / PageDown (or Shift+Up / Shift+Down via escape sequences)
-    if (key.pageUp || (key.shift && key.upArrow)) {
+    // Scroll: PageUp/Down, Shift+Up/Down, or Ctrl+U/D (vim-style, works on Termux)
+    if (key.pageUp || (key.shift && key.upArrow) || (key.ctrl && _input === "u")) {
       viewport.scrollUp();
     }
-    if (key.pageDown || (key.shift && key.downArrow)) {
+    if (key.pageDown || (key.shift && key.downArrow) || (key.ctrl && _input === "d")) {
       viewport.scrollDown();
     }
   });
@@ -165,6 +166,9 @@ export function Chat({ session, agentMode, projectName, showWelcome, initialMess
       }
     } finally {
       submittingRef.current = false;
+      // Refresh session status and persist memory after every command/chat
+      setSessionStatus(session.memory.getStatusLine());
+      session.saveSessionMemory();
     }
   }, [session, requestApproval, welcomeShown, agentMode, projectName, messages]);
 
@@ -214,7 +218,7 @@ export function Chat({ session, agentMode, projectName, showWelcome, initialMess
         isRunning={isRunning}
         tokens={tokens}
         activeWorker={activeWorker}
-        sessionStatus={session.memory.getStatusLine()}
+        sessionStatus={sessionStatus}
       />
       <ToastDisplay toasts={toasts} />
       {!isRunning && suggestions.length > 0 && (

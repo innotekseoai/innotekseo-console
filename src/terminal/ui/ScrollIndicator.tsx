@@ -12,12 +12,12 @@ export function ScrollIndicator({ hiddenAbove, hiddenBelow, isAtBottom }: Scroll
     <>
       {hiddenAbove > 0 && (
         <Box marginLeft={2}>
-          <Text color="gray">{"\u2191"} {hiddenAbove} more message{hiddenAbove !== 1 ? "s" : ""} above (Shift+Up)</Text>
+          <Text color="gray">{"\u2191"} {hiddenAbove} more message{hiddenAbove !== 1 ? "s" : ""} above (Ctrl+U)</Text>
         </Box>
       )}
       {!isAtBottom && hiddenBelow > 0 && (
         <Box marginLeft={2}>
-          <Text color="yellow">{"\u2193"} New messages below (Shift+Down)</Text>
+          <Text color="yellow">{"\u2193"} New messages below (Ctrl+D)</Text>
         </Box>
       )}
     </>

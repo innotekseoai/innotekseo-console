@@ -203,4 +203,32 @@ export class SessionMemory {
   hasPendingItems(): boolean { return this.pendingItems.length > 0; }
   getLastFinding(): Finding | undefined { return this.findings[this.findings.length - 1]; }
   clear(): void { this.findings = []; this.actions = []; this.pendingItems = []; this.currentWorkflow = ""; }
+
+  // ── Persistence ──
+
+  serialize(): string {
+    return JSON.stringify({
+      findings: this.findings,
+      actions: this.actions,
+      pendingItems: this.pendingItems,
+      currentWorkflow: this.currentWorkflow,
+    });
+  }
+
+  static deserialize(json: string): SessionMemory {
+    const mem = new SessionMemory();
+    try {
+      const data = JSON.parse(json) as {
+        findings?: Finding[];
+        actions?: Action[];
+        pendingItems?: string[];
+        currentWorkflow?: string;
+      };
+      mem.findings = data.findings ?? [];
+      mem.actions = data.actions ?? [];
+      mem.pendingItems = data.pendingItems ?? [];
+      mem.currentWorkflow = data.currentWorkflow ?? "";
+    } catch { /* invalid JSON — start fresh */ }
+    return mem;
+  }
 }

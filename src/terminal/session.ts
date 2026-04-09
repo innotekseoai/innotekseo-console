@@ -21,6 +21,7 @@ import type { LlmProvider } from "../llm/provider.js";
 import type { GlobalDb } from "../store/db.js";
 import type { TerminalMessage } from "./stream-adapter.js";
 import { loadProjectConfig, saveProjectConfig } from "./config/project-config.js";
+import { loadGlobalConfig, saveGlobalConfig } from "./config/global-config.js";
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
@@ -58,6 +59,7 @@ const TERMINAL_SYSTEM_PROMPT = `You are InnotekSEO Terminal, an AI assistant tha
 
 GENERAL RULES:
 - Use relative paths from the project root (e.g., "src/pages/about.astro"), NOT absolute paths.
+- Do NOT prefix paths with "web/" or any parent directory. The project root IS the working directory.
 - When fixing multiple pages, process ALL of them without asking for confirmation.
 - After making changes, provide a clear SUMMARY of what changed.
 - Be concise and action-oriented.
@@ -67,7 +69,7 @@ TOOL USAGE:
 - ALWAYS read_file BEFORE edit_file.
 - Use ONE edit_file call per file covering ALL changes in that file.
 - The edit_file and write_file tools validate output automatically (JSON-LD, syntax, etc). Fix any errors they report.
-- Use run_shell for build verification (e.g., "npm run build").
+- Use run_shell for build verification. Just run "npm run build" directly — do NOT use "cd" commands, you are already in the project root.
 
 EDITING DISCIPLINE:
 - Copy strings EXACTLY from source. Do NOT rewrite, expand, or SEO-optimize the user's content.
@@ -79,6 +81,14 @@ EDITING DISCIPLINE:
   * Do NOT add data (phone numbers, addresses, prices) that isn't in the instruction file
   * If a change fails, retry with re-read — do NOT substitute a different change
 - Apply ALL listed changes without stopping. Output a single summary at the end.
+
+PERSISTENCE (what survives across sessions):
+- /model and /settings changes save automatically to project config.
+- API keys are stored encrypted. MCP tools auto-connect on startup if a key is stored.
+- Audit findings, issue patterns, and preferences persist in the project database.
+- Session memory (findings, pending items) is saved and restored on session resume.
+- When the user asks to "remember" or "save" a preference, tell them to use /remember <preference>.
+- You CAN persist settings and preferences. Always confirm what was saved.
 
 STRUCTURAL RULES:`;
 
@@ -97,7 +107,7 @@ export class TerminalSession {
   private contentWorker: AgentRuntime | null = null;
   private sessionData = new Map<string, string>();
   private siteIdentityCache: string | null = null;
-  readonly memory = new SessionMemory();
+  memory = new SessionMemory();
 
   constructor(projectDir: string, globalDb: GlobalDb) {
     this.projectDir = projectDir;
@@ -366,6 +376,17 @@ export class TerminalSession {
         },
       });
 
+      // Persist model choice to config files
+      try {
+        const gc = loadGlobalConfig(os.homedir());
+        gc.provider = provider as "gemini" | "anthropic" | "openai";
+        gc.model = model;
+        saveGlobalConfig(os.homedir(), gc);
+        const pc = loadProjectConfig(this.projectDir);
+        pc.model = model;
+        saveProjectConfig(this.projectDir, pc);
+      } catch { /* config save failed — non-critical */ }
+
       return { ok: true };
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) };
@@ -633,6 +654,23 @@ export class TerminalSession {
     }
   }
 
+  /** Save session memory to disk so it survives terminal restart. */
+  saveSessionMemory(): void {
+    try {
+      const dir = path.join(this.projectDir, ".innotekseo");
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, "session-memory.json"), this.memory.serialize(), "utf-8");
+    } catch { /* non-critical */ }
+  }
+
+  /** Load session memory from disk (call on session resume). */
+  loadSessionMemory(): void {
+    try {
+      const raw = fs.readFileSync(path.join(this.projectDir, ".innotekseo", "session-memory.json"), "utf-8");
+      this.memory = SessionMemory.deserialize(raw);
+    } catch { /* no saved memory — start fresh */ }
+  }
+
   getLiveUrl(): string {
     let url = loadProjectConfig(this.projectDir).liveUrl ?? "";
     if (url && !url.startsWith("http")) url = "https://" + url;
@@ -738,6 +776,9 @@ export class TerminalSession {
         }
       }
     } catch { /* no skills dir — ok */ }
+
+    // Load saved preferences
+    tryRead(path.join(this.projectDir, ".innotekseo", "preferences.md"), "User Preferences");
 
     return files;
   }

@@ -108,6 +108,7 @@ export async function launch(options: LaunchOptions): Promise<void> {
       const resume = await askConfirm(`Resume last session "${latest.title ?? "Untitled"}"?`, false);
       if (resume) {
         initialMessages = session.resumeConversation(latest.id);
+        session.loadSessionMemory(); // Restore session memory from previous run
       } else {
         // New session — clean up stale remediation files from previous runs
         session.cleanRemediationFiles();

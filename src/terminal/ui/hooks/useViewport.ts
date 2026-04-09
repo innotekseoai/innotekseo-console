@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import type { TerminalMessage } from "../../stream-adapter.js";
 
-const DEFAULT_WINDOW_SIZE = 50;
+const DEFAULT_WINDOW_SIZE = 200;
 
 export interface ViewportState {
   /** The windowed slice of messages to render */
