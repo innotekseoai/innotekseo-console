@@ -17,50 +17,47 @@ Target keywords: $input.keywords
 WORKFLOW (follow strictly):
 
 1. READ CONTEXT:
-   a. Read seo.md (or .innotekseo/INNOTEKSEO.md) for the new page checklist and content rules.
-   b. Try to read .innotekseo/facts.json for verified facts (prices, contact info, materials, brand name). If not found, skip — use facts from existing pages instead.
-   c. Run scan_project to see existing pages and blog post structure.
-   d. Read 1-2 existing blog posts to learn the frontmatter format and import patterns.
+   a. Read seo.md (or .innotekseo/INNOTEKSEO.md) for content rules and the entity data block template.
+   b. Try to read .innotekseo/facts.json for verified facts (brand name, founder, address, phone, certifications, team size). If not found, read 1-2 existing pages to extract entity data.
+   c. Run scan_project to see existing pages and blog structure.
+   d. Read 1-2 existing blog posts to learn the EXACT frontmatter format, imports, and layout used.
 
 2. PLAN THE POST:
    a. Choose a slug following existing naming patterns.
-   b. Determine the file path (match existing blog structure).
-   c. Plan 3-5 sections with descriptive H2s that include the brand name or topic.
-   d. Identify at least 5 verifiable facts from facts.json or existing site content to include.
+   b. Determine the file path (match existing blog/page structure).
+   c. Plan 3-5 H2 sections. Every H2 must be self-explanatory out of context — NOT "Our Approach" but "[Brand] Approach to [Topic]".
+   d. Identify at least 5 verifiable facts to include (metrics, dates, prices, certifications, SLA numbers — not vague claims).
 
-3. GENERATE CONTENT:
-   a. Follow seo.md rules:
-      - H1 includes brand name
-      - Brand name appears 3+ times in visible prose
-      - First paragraph: brand + industry + location (from facts.json)
-      - Fact density ratio under 80 (400-800 words, 5+ facts)
-   b. Match the frontmatter format of existing blog posts exactly.
-   c. Generate JSON-LD schema:
-      - Article with datePublished, author, publisher
-      - FAQPage if content includes Q&A pairs
-   d. Write the file using write_file (new file, so write_file is correct).
+3. GENERATE CONTENT (GEO-compliant):
+   a. H1: "{Topic} — {Brand Name}" pattern. Short and clear.
+   b. First paragraph MUST be an entity data block:
+      "[Brand], founded by [Founder] and headquartered at [Address], is a [Industry] delivering [topic-specific service]. [Verifiable metric]. Contact: [phone/email]."
+   c. Brand name appears 3+ times in visible prose (H1 + first paragraph + H2 or CTA).
+   d. 5+ verifiable facts minimum (10+ for detailed pages). Use real metrics from facts.json, not vague claims.
+   e. Fact density: target under 80 words per fact.
+   f. 400-800 words total.
+   g. Match the frontmatter format of existing pages EXACTLY (same imports, same layout, same prop style).
 
-4. UPDATE SITE:
-   a. Read public/llms.txt and add an entry with title + description + verifiable facts.
-   b. Note any navigation updates needed (do not auto-edit nav without approval).
+4. ADD SCHEMA:
+   a. BlogPosting schema with author (use @id reference to Person in BaseLayout), datePublished, publisher (use @id reference to Organization).
+   b. If FAQ content exists: add BOTH visible HTML (<dl> with <dt>/<dd>) AND matching FAQPage JSON-LD.
+   c. Add schema via <Fragment slot="head"> or equivalent pattern from existing pages.
 
-5. VERIFY:
-   a. Run run_shell with "npm run build" to verify build passes.
-   b. If build fails, read the error, fix with edit_file, and rebuild.
+5. SITE INTEGRATION:
+   a. Read public/llms.txt and add a fact-dense entry: "[Brand] [does what] [verifiable metrics]. Contact: [phone]."
+   b. Try to read navigation data files and add the new page. If unsure of format, note what needs manual update.
 
-6. OUTPUT SUMMARY:
-   - File created: (path)
-   - Word count: X
-   - Fact count: X (ratio: Y words/fact)
-   - Schemas: Article, (FAQPage if applicable)
-   - llms.txt: updated
-   - Navigation: needs manual update at (file path)
+6. VERIFY:
+   a. Run "npm run build" to verify build passes.
+   b. If build fails, read the error, fix with edit_file, rebuild.
 
-QUALITY GUIDELINES:
-- Draw facts from .innotekseo/facts.json (if available) or existing site content. For specific data like prices, dimensions, or contact info — use what's on the site rather than inventing.
-- Match the frontmatter format of existing blog posts exactly.
-- Write in the site's brand voice — check existing pages for tone.
-- Make the content genuinely useful to readers, not just SEO filler.
-- Include real examples, actionable advice, or insights that demonstrate expertise.
-- Maximum ${MAX_TOOL_CALLS} tool calls. Generate the post in ONE pass.`,
+7. OUTPUT SUMMARY:
+   - File: (path)
+   - Words: X | Facts: X | Ratio: Y words/fact
+   - Brand mentions: X
+   - Schema: BlogPosting, (FAQPage if applicable)
+   - llms.txt: updated/skipped
+   - Navigation: updated/needs manual update
+
+Maximum ${MAX_TOOL_CALLS} tool calls. Generate in ONE pass.`,
 };

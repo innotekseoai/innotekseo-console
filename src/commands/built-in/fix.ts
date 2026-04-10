@@ -46,13 +46,16 @@ WORKFLOW:
 | src/pages/file.astro | Added frontmatter title/description |
 
 CONTENT QUALITY GUIDANCE:
-- Use only real data from the site. If a fact (phone, address) isn't on any page, skip it — the owner can add it later.
-- Write H1s that read naturally: "Topic — Brand" (e.g., "Cloud Services — Najmi Services"). Keep them short.
-- Mention the brand naturally in prose — once or twice per section, where it flows.
-- Preserve dynamic expressions like {new Date().getFullYear()} — they're intentional.
-- Skip redirect/stub pages (meta refresh only) — no SEO value there.
-- For JSON-LD, populate fields from verified page content. Leave out fields you'd have to guess.
-- Focus on changes that genuinely improve the page: clearer entity info, richer facts, proper schema.
+- H1 pattern: "{Topic} — {Brand}" (e.g., "Cloud Services — Najmi Services"). Short and clear.
+- H2 headings must be self-explanatory out of context: NOT "Our Approach" but "{Brand} Approach to {Topic}".
+- If the first paragraph is marketing copy, replace with entity data block: brand + founder + location + industry.
+- Ensure 3+ brand mentions in visible prose per page.
+- Use verified data only (from facts.json or existing page content). Don't invent phone numbers, addresses, or metrics.
+- Preserve dynamic expressions like {new Date().getFullYear()}.
+- Skip redirect/stub pages (meta refresh only).
+- For JSON-LD, use @id references to global Organization/Person entities — don't duplicate schema objects.
+- If page has FAQ content, ensure BOTH visible HTML (<dl>/<dt>/<dd>) AND FAQPage schema exist together.
+- Focus on changes that genuinely improve entity clarity, fact density, and schema completeness.
 
 CRITICAL ANTI-LOOP RULES:
 - Maximum budget: 80 tool calls. Plan accordingly.

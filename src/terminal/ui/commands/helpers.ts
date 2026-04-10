@@ -128,11 +128,15 @@ If the analysis suggests blog posts, case studies, or articles, list them here:
 2. Preserve verifiable facts and prices — they're hard-won data
 3. Use only real, verified data from the site. If a detail (phone, address, founding date) isn't on any page, note it as "owner to provide" in the Rejected Changes section
 4. Make surgical edits — small targeted improvements, not page rewrites
-5. Write H1 titles that are clear and concise: "Topic — Brand" pattern (e.g., "Cloud Services — Najmi Services")
-6. Weave brand mentions naturally into prose — once or twice per section where it reads well
-7. Keep dynamic expressions like {new Date().getFullYear()} intact
-8. Skip redirect/stub pages (meta refresh only) — no changes needed
-9. For JSON-LD, populate from verified page content. Omit fields you'd need to guess
+5. H1 pattern: "Topic — Brand" (e.g., "Cloud Services — Najmi Services"). Short and clear.
+6. H2 headings must be self-explanatory out of context: NOT "Our Approach" but "Brand Approach to Topic"
+7. First paragraph should be an entity block: brand + founder + location + industry + verifiable fact
+8. Brand name appears 3+ times in visible prose per page
+9. Keep dynamic expressions like {new Date().getFullYear()} intact
+10. Skip redirect/stub pages (meta refresh only)
+11. JSON-LD: use @id references to global entities, don't duplicate. Include page-specific schema (Service, BlogPosting, FAQPage)
+12. FAQ: always pair visible HTML (<dl>/<dt>/<dd>) with FAQPage JSON-LD. Never one without the other.
+13. After changes, update llms.txt with fact-dense entries for new/modified pages
 
 ---
 
