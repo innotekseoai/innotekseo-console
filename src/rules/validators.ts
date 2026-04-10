@@ -124,6 +124,19 @@ export function validateWrittenContent(content: string, filePath?: string): stri
     }
   }
 
+  // Heading hierarchy check — no skipping levels
+  const headingPattern = /<h([1-6])\b/gi;
+  let prevLevel = 0;
+  let hMatch: RegExpExecArray | null;
+  while ((hMatch = headingPattern.exec(content)) !== null) {
+    const level = parseInt(hMatch[1]!, 10);
+    if (prevLevel > 0 && level > prevLevel + 1) {
+      const lineNum = content.slice(0, hMatch.index).split("\n").length;
+      warnings.push(`  INFO: Line ${lineNum}: Heading H${level} follows H${prevLevel} — skipped H${prevLevel + 1}. Fix heading hierarchy.`);
+    }
+    prevLevel = level;
+  }
+
   // JS comments inside static JSON-LD (skip dynamic Astro set:html expressions)
   const jsonLdRegex2 = /<script\s+type\s*=\s*["']application\/ld\+json["']\s*>([\s\S]*?)<\/script>/gi;
   let jm: RegExpExecArray | null;

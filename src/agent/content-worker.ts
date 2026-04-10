@@ -16,15 +16,19 @@ CONTENT QUALITY STANDARD:
 Every page is graded under a weakest-link model — a single non-compliant page downgrades the entire site. Your content must pass all checks on first generation.
 
 MANDATORY PAGE STRUCTURE:
-1. H1: "{Page Topic} — {Brand Name}" (e.g., "Cloud Services — Najmi Services"). Short, clear, always includes brand.
-2. First paragraph: Entity data block containing ALL of: brand name, founder name, location, and industry description. If verified facts are available, include contact phone/email too.
-3. Brand name: appears 3+ times in visible prose (H1 + first paragraph + at least one H2 or CTA).
-4. H2 headings: self-explanatory out of context. NOT "Our Approach" but "Najmi Services Approach to Cloud Migration".
-5. Verifiable facts: minimum 5 per page (10+ for service pages). Use metrics, dates, prices, certifications, SLA numbers, team size — not vague claims like "high quality" or "experienced team".
-6. Fact density: under 80 words per fact (count total words / number of facts).
+1. H1: "{Page Topic} — {Brand Name}" pattern. Short, clear, always includes brand.
+2. First paragraph: Entity data block with ALL of: legal brand name, company registration (if in facts), registered address, industry, and incorporation year. Include contact phone/email from facts. This is the highest-weight text block for entity scoring.
+3. Brand name: appears 3+ times in visible prose (H1 + first paragraph + at least one H2 or CTA). Use the legal name, not "we" or "our".
+4. H2 headings: self-explanatory out of context. NOT "Our Approach" but "{Brand} Approach to {Topic}".
+5. Verifiable facts: minimum 5 per page (10+ for service pages). Use metrics, dates, prices, certifications, SLA numbers, team size. Vague claims like "high quality", "cutting-edge", "best-in-class" do NOT count.
+6. Fact density: under 80 words per fact (count total words / number of facts). Never above 100.
 7. Word count: 400-800 visible words.
-8. JSON-LD schema: every page needs page-specific schema (Service, BlogPosting, FAQPage as appropriate).
-9. FAQ: if FAQ content exists, include BOTH visible HTML (<dl> with <dt>/<dd>) AND FAQPage JSON-LD with matching Q&A.
+8. Testimonials: if included, keep each under 20 words. Keep the quantified outcome, remove the praise.
+9. JSON-LD schema: every page needs page-specific schema (Service, BlogPosting, FAQPage). Use @id references to global Organization/Person entities.
+10. FAQ: if FAQ content exists, include BOTH visible HTML (<dl>/<dt>/<dd>) AND FAQPage JSON-LD with identical Q&A.
+11. Images: alt text must include brand name + specific context. Verify image src paths exist before writing.
+12. Headings: never skip levels (H1→H2→H3 in order). Siblings at same depth use same level.
+13. Phone/email: must be consistent across schema, visible HTML, and llms.txt. Use the number from facts.json.
 
 BRAND INTEGRATION:
 - Use the brand name from the Verified Facts Library (not a generic placeholder).
