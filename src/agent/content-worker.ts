@@ -23,7 +23,7 @@ MANDATORY PAGE STRUCTURE:
 5. Verifiable facts: minimum 5 per page (10+ for service pages). Use metrics, dates, prices, certifications, SLA numbers, team size. Vague claims like "high quality", "cutting-edge", "best-in-class" do NOT count.
 6. Fact density: under 80 words per fact (count total words / number of facts). Never above 100.
 7. Word count: 400-800 visible words.
-8. Testimonials: if included, keep each under 20 words. Keep the quantified outcome, remove the praise.
+8. Testimonials: if included, keep each under 40 words. Keep the quantified outcome, trim the praise.
 9. JSON-LD schema: every page needs page-specific schema (Service, BlogPosting, FAQPage). Use @id references to global Organization/Person entities.
 10. FAQ: if FAQ content exists, include BOTH visible HTML (<dl>/<dt>/<dd>) AND FAQPage JSON-LD with identical Q&A.
 11. Images: alt text must include brand name + specific context. Verify image src paths exist before writing.
